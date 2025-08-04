@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>ESP32‑Cam Monitor</title>
+  <link rel="stylesheet" href="/style.css">
+  <script>
+    // Перезагружаем изображение, добавляя метку времени,
+    // чтобы обойти кеш браузера
+    function reloadSnapshot() {
+      const img = document.getElementById('snapshot');
+      img.src = '/latest.jpg?t=' + Date.now();
+    }
+
+    // Обновляем текст с моментом последнего кадра
+    function updateTimestamp(ts) {
+      document.getElementById('ts').textContent = ts;
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      // Первая загрузка
+      reloadSnapshot();
+
+      // Резервное обновление каждые 60 с
+      setInterval(reloadSnapshot, 60000);
+
+      // Подписываемся на Server‑Sent Events —
+      // хост шлёт событие «jpg» сразу после сохранения файла
+      const es = new EventSource('/events');
+      es.addEventListener('jpg', (ev) => {
+        updateTimestamp(ev.data);   // ev.data содержит строку времени (ctime)
+        reloadSnapshot();
+      });
+    });
+
+    // Запрос на «сделать снимок»; сервер по SSE сам скажет, когда он готов,
+    // но на всякий случай перезагрузимся через 3 с, если SSE не пришёл
+    function capture() {
+      fetch('/capture').then(() => setTimeout(reloadSnapshot, 3000));
+    }
+  </script>
+</head>
+<body>
+  <h1>Последний кадр</h1>
+  <p id="ts">—</p>
+  <div class="frame">
+    <img id="snapshot" src="/latest.jpg" alt="Нет снимка">
+  </div><br>
+  <button onclick="capture()">Make Photo</button>
+  <p><small>Страница.</small></p>
+</body>
+</html>

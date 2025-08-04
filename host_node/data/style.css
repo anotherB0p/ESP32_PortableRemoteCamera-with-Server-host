@@ -1,0 +1,6 @@
+body { font-family:sans-serif; text-align:center; background:#fafafa; }
+.frame { display:inline-block; padding:8px; background:#fff;
+         box-shadow:0 2px 8px rgba(0,0,0,.15); margin-bottom:12px; }
+img { max-width:100%; height:auto; }
+button { padding:10px 22px; font-size:1rem; border:none; border-radius:8px;
+         cursor:pointer; box-shadow:0 1px 5px rgba(0,0,0,.2); }
